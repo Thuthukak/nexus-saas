@@ -24,7 +24,7 @@ final class PaystackProcessor implements BillingProcessor
 
     public function key(): string
     {
-        return 'paystack';
+        return ' ';
     }
 
     public function verify(string $payload, array $headers): bool

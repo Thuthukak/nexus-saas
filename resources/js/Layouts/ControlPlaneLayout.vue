@@ -8,7 +8,11 @@ function logout() { router.post('/logout') }
 <template>
   <div class="theme-root">
     <header class="topbar">
-      <span><Link href="/tenants"><strong>Butter control plane</strong></Link></span>
+      <span class="right">
+        <Link href="/tenants"><strong>Butter control plane</strong></Link>
+        <Link href="/tenants">Tenants</Link>
+        <Link href="/tickets">Tickets</Link>
+      </span>
       <span v-if="page.props.operator" class="right">
         <span class="muted">{{ page.props.operator.name }}</span>
         <button class="btn" type="button" @click="logout">Sign out</button>
