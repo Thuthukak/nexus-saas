@@ -22,6 +22,7 @@ use Throwable;
  * Seats and usage allowances are read live from the plan (UsageMeter), so they follow the plan row; modules and the
  * custom domain are persisted state and are reconciled here. Nothing is ever deleted.
  */
+/** REPLACES overlay 13 (apply() now also clears a pending plan request). */
 final class SubscriptionManagement
 {
     public function __construct(
@@ -66,10 +67,17 @@ final class SubscriptionManagement
         }
         $changed = DB::transaction(function () use ($tenantId, $plan, $cycle): bool {
             $sub = DB::table('tenant_subscriptions')->where('tenant_id', $tenantId)->orderByDesc('created_at')->lockForUpdate()->first();
-            if ($sub === null || ((int) $sub->plan_id === (int) $plan->id && $sub->billing_cycle === $cycle)) {
+            if ($sub === null) {
                 return false;
             }
-            DB::table('tenant_subscriptions')->where('id', $sub->id)->update(['plan_id' => $plan->id, 'billing_cycle' => $cycle, 'updated_at' => now()]);
+            // Whatever the processor confirmed (or we applied), nothing is pending any more.
+            $clear = ['pending_plan_id' => null, 'pending_cycle' => null, 'pending_requested_at' => null];
+            if ((int) $sub->plan_id === (int) $plan->id && $sub->billing_cycle === $cycle) {
+                DB::table('tenant_subscriptions')->where('id', $sub->id)->update($clear + ['updated_at' => now()]);
+
+                return false;
+            }
+            DB::table('tenant_subscriptions')->where('id', $sub->id)->update(['plan_id' => $plan->id, 'billing_cycle' => $cycle, 'updated_at' => now()] + $clear);
 
             return true;
         });

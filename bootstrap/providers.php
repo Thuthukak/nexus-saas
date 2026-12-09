@@ -5,6 +5,7 @@ return [
     App\Providers\TenancyServiceProvider::class,
     App\Providers\SupportDeskServiceProvider::class,
     App\Providers\CustomDomainServiceProvider::class,
+    App\Providers\SubscriptionServiceProvider::class,
     Modules\Core\Providers\CorePlatformServiceProvider::class,
     App\Providers\OnboardingServiceProvider::class,
     App\Providers\BillingServiceProvider::class,

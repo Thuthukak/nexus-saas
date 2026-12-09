@@ -56,6 +56,9 @@ onBeforeUnmount(() => clearInterval(timer))
           <Link href="/core/theme" class="navlink">Theme</Link>
           <Link href="/core/terminology" class="navlink">Terminology</Link>
           <Link href="/core/email-integration" class="navlink">Email</Link>
+          <Link href="/subscription" class="navlink">Plan</Link>
+          <Link href="/domain-settings" class="navlink">Domain</Link>
+          <Link href="/platform-support" class="navlink">Platform support</Link>
         </template>
       </span>
       <span class="right">

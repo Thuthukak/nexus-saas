@@ -89,6 +89,7 @@ final class CorePlatformServiceProvider extends ServiceProvider
         $this->app->bind(PartyDirectory::class, PartyDirectoryService::class);
         $this->app->bind(\App\Kernel\Contracts\TenantAdminDirectory::class, \Modules\Core\Services\TenantAdminDirectoryService::class);   // control plane -> tenant admins
         $this->app->bind(\App\Kernel\Contracts\WorkspaceUserCounter::class, \Modules\Core\Services\TenantAdminDirectoryService::class);   // plan management -> seat counting
+        $this->app->bind(\App\Kernel\Contracts\TenantUsageReader::class, \Modules\Core\Services\TenantUsageReaderService::class);   // subscription screen -> usage
 
         // Extension points + record extensions. Hooks are published in register() (not boot()) so they
         // exist before ANY module provider's boot() tries to register a component against them.
@@ -173,6 +174,7 @@ final class CorePlatformServiceProvider extends ServiceProvider
             } elseif (method_exists($registrar, 'clearClassPermissions')) {
                 $registrar->clearClassPermissions();
             }
+            app(PermissionRegistrar::class)->setPermissionsTeamId($e->tenantId);
         });
 
         // Cross-module input arrives by event only.
