@@ -9,4 +9,5 @@ return [
     Modules\Core\Providers\CorePlatformServiceProvider::class,
     App\Providers\OnboardingServiceProvider::class,
     App\Providers\BillingServiceProvider::class,
+    Modules\Financial\Providers\FinancialPlatformServiceProvider::class,
 ];
