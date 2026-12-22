@@ -4,6 +4,7 @@ use App\Tenancy\TenantContext;
 use Database\Seeders\PlanCatalogueSeeder;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\User;
+use App\Tenancy\Tenant;
 
 /* Shared by the overlay-6 feature tests. Needs the phpunit.xml env from SETUP-4.md. */
 
@@ -27,6 +28,8 @@ function coreHttpTenant(string $sub): array
 /** A signed-in-capable user with NO role (so no permissions) in the current tenant. */
 function coreHttpPlainUser(string $sub): User
 {
+    coreAsTenant(Tenant::where('subdomain', $sub)->valueOrFail('id'));
+
     return User::create(['name' => 'Pat', 'email' => "pat@{$sub}.example.com", 'password' => 'Str0ng-password!']);
 }
 
