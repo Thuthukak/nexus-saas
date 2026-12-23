@@ -96,6 +96,12 @@ final class MicrosoftGraphClient
                 'from' => $addr($from),
                 'toRecipients' => array_map($addr, $email->getTo()),
                 'replyTo' => array_map($addr, $email->getReplyTo()),
+                'attachments' => array_map(fn ($p) => [
+                    '@odata.type' => '#microsoft.graph.fileAttachment',
+                    'name' => $p->getFilename(),
+                    'contentType' => $p->getMediaType().'/'.$p->getMediaSubtype(),
+                    'contentBytes' => base64_encode($p->getBody()),
+                ], $email->getAttachments()),
             ]),
             'saveToSentItems' => true,
         ]);

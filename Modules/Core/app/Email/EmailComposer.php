@@ -22,6 +22,9 @@ final class EmailComposer
         if ($dto->htmlBody !== null) {
             $email->html($dto->htmlBody);
         }
+        foreach ($dto->attachments as $file) {
+            $email->attach($file->contents, $file->filename, $file->mimeType);
+        }
         if ($identity['reply_to'] !== null) {
             $email->replyTo($identity['reply_to']);
         }

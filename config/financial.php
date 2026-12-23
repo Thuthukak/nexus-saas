@@ -9,4 +9,7 @@ return [
         'paysharp' => ['test_url' => env('FINANCIAL_PAYSHARP_TEST_URL')],
     ],
     'gateway_timeout_seconds' => 10,
+
+    // How long the PDF link in an invoice email stays valid.
+    'invoice_link_days' => (int) env('FINANCIAL_INVOICE_LINK_DAYS', 30),
 ];

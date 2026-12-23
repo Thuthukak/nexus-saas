@@ -30,3 +30,18 @@ export function firstError(data) {
   if (data?.errors) { const v = Object.values(data.errors)[0]; return Array.isArray(v) ? v[0] : String(v) }
   return data?.message || 'Something went wrong.'
 }
+
+export const invoiceStatusLabel = {
+  draft: 'Draft', approved: 'Approved', sent: 'Sent', part_paid: 'Part-paid', paid: 'Paid', overdue: 'Overdue', cancelled: 'Cancelled',
+}
+
+/** Which actions the invoice screen offers for a status (the server enforces the real rules). */
+export function invoiceActions(status, paidMinor = 0) {
+  return {
+    approve: status === 'draft',
+    send: status === 'approved',
+    resend: ['sent', 'part_paid', 'overdue'].includes(status),
+    cancel: ['draft', 'approved', 'sent', 'overdue'].includes(status) && paidMinor === 0,
+    pdf: true,
+  }
+}

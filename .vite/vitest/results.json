@@ -1,1 +1,1 @@
-{"version":"2.1.8","results":[[":tests/js/financial.test.js",{"duration":38.26923399999998,"failed":false}]]}
+{"version":"2.1.8","results":[[":tests/js/_f.test.js",{"duration":30.599261000000013,"failed":false}],[":tests/js/invoices.test.js",{"duration":2.1753229999999917,"failed":false}]]}

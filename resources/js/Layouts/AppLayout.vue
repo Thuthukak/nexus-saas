@@ -10,6 +10,7 @@ const page = usePage()
 const can = (p) => (page.props.auth?.permissions ?? []).some((x) => x === '*' || x === p)
 const canSettings = computed(() => can('core.settings.manage'))
 const canQuotations = computed(() => can('financial.quotations.create') || can('financial.quotations.convert'))
+const canInvoices = computed(() => can('financial.invoices.create'))
 const canFinancialSettings = computed(() => can('financial.settings.manage'))
 const partyPlural = computed(() => term(page.props.terms, 'Party', { plural: true }))
 
@@ -54,6 +55,7 @@ onBeforeUnmount(() => clearInterval(timer))
         <Link href="/core/customers" class="navlink">{{ partyPlural }}</Link>
         <Link href="/reports" class="navlink">Reports</Link>
         <Link v-if="canQuotations" href="/financial/quotations" class="navlink">Quotations</Link>
+        <Link v-if="canInvoices" href="/financial/invoices" class="navlink">Invoices</Link>
         <Link v-if="canFinancialSettings" href="/financial/settings" class="navlink">Financial</Link>
         <template v-if="canSettings">
           <Link href="/core/organisation" class="navlink">Organisation</Link>

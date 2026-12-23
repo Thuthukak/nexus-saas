@@ -11,15 +11,13 @@ use Tests\TestCase;
 require_once __DIR__.'/CoreTestHelpers.php';
 require_once __DIR__.'/CoreHttpHelpers.php';
 
-uses( TestCase::class, DatabaseTransactions::class);
+uses(TestCase::class, DatabaseTransactions::class);
 
 beforeEach(function () {
     Mail::fake();
     [$this->idA, $this->adminA] = coreHttpTenant('alpha');
     [$this->idB, $this->adminB] = coreHttpTenant('beta');
     $this->plainA = (function () { app(TenantContext::class)->set($this->idA); return coreHttpPlainUser('alpha'); })->call($this);
-    app(\Modules\Core\Permissions\PermissionManager::class)->attach('Tenant Admin', 'financial.reports.view');
-    $this->adminA = $this->adminA->fresh();
     $this->registrar = app(DashboardWidgetRegistrar::class);
     $this->registrar->register('Support', 'open-tickets', 'Open tickets', '/support/widgets/open-tickets', 0, 3, 4, 2);
     $this->registrar->register('Financial', 'revenue', 'Revenue', '/financial/widgets/revenue', 4, 3, 4, 2, permission: 'financial.reports.view');
@@ -33,9 +31,13 @@ beforeEach(function () {
 
 it('assembles Core widgets plus every enabled module\'s widgets, with counts and grid positions', function () {
     $r = $this->actingAs($this->adminA, 'workspace')->getJson(coreHost('alpha', '/core/dashboard'))->assertOk();
+    $ids = collect($r->json('widgets'))->pluck('id');
 
-    expect($r->json('widget_count'))->toBe(4)
-        ->and(collect($r->json('widgets'))->pluck('id')->sort()->values()->all())->toBe(['core.customers', 'core.customers-trend', 'financial.revenue', 'support.open-tickets']);
+    // Real modules register their own widgets in the same container (e.g. Financial's invoice widget), so assert
+    // what this test registered plus Core's own, and that the reported count matches what is returned.
+    expect($ids->all())->toContain('core.customers', 'core.customers-trend', 'financial.revenue', 'support.open-tickets')
+        ->and($r->json('widget_count'))->toBe($ids->count())
+        ->and($ids->unique()->count())->toBe($ids->count());
     $r->assertJsonPath('widgets.0.grid', fn ($g) => isset($g['x'], $g['y'], $g['w'], $g['h']));
 });
 
@@ -82,7 +84,7 @@ it('requires a signed-in workspace user', function () {
 
 it('renders /dashboard with the widgets prop and keeps the route name', function () {
     $this->actingAs($this->adminA, 'workspace')->get(coreHost('alpha', '/dashboard'))
-        ->assertOk()->assertInertia(fn ($p) => $p->component('Dashboard')->has('modules')->has('widgets', 4));
+        ->assertOk()->assertInertia(fn ($p) => $p->component('Dashboard')->has('modules')->where('widgets', fn ($w) => collect($w)->count() >= 4));
 
     expect(route('dashboard', [], false))->toBe('/dashboard');
 });

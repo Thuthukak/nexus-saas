@@ -18,7 +18,7 @@ final class Invoice extends Model
 
     protected $casts = [
         'customer_id' => 'integer', 'subtotal_minor' => 'integer', 'tax_minor' => 'integer', 'total_minor' => 'integer',
-        'paid_total_minor' => 'integer', 'due_date' => 'date:Y-m-d',
+        'paid_total_minor' => 'integer', 'due_date' => 'date:Y-m-d', 'approved_at' => 'datetime',
     ];
 
     public function lines(): HasMany

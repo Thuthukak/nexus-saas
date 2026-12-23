@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Financial\Quotations;
 
+use App\Kernel\Dtos\InvoiceCreated;
+use App\Kernel\Dtos\InvoiceEventDTO;
 use App\Kernel\Dtos\QuotationAccepted;
 use App\Kernel\Dtos\QuotationAcceptedDTO;
 use App\Kernel\Dtos\QuotationConverted;
@@ -101,6 +103,9 @@ final class QuotationService
             return $invoice;
         });
 
+        event(new InvoiceCreated(new InvoiceEventDTO(
+            $this->context->requireId(), $invoice->id, $invoice->reference, $invoice->customer_id, $invoice->currency, $invoice->total_minor, null, auth('workspace')->id(),
+        )));
         event(new QuotationConverted(new QuotationConvertedDTO(
             $this->context->requireId(), $invoice->quotation_id, $invoice->id, $invoice->customer_id, $invoice->currency, $invoice->total_minor,
         )));

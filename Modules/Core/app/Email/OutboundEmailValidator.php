@@ -24,6 +24,7 @@ final class OutboundEmailValidator
         if (trim($e->textBody) === '' || strlen($e->textBody) > 200_000 || ($e->htmlBody !== null && strlen($e->htmlBody) > 500_000)) {
             throw new InvalidArgumentException('Message body is empty or too large.');
         }
+        AttachmentRules::validate($e->attachments);
         if (($e->replyRecordType === null) !== ($e->replyRecordId === null)) {
             throw new InvalidArgumentException('Provide both reply record type and id, or neither.');
         }
